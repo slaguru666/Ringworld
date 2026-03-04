@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <rect width="256" height="256" rx="22" fill="#050709"/>
+  <rect x="12" y="12" width="232" height="232" rx="18" fill="none" stroke="#7CA0C8" stroke-width="6" opacity="0.95"/>
+  <text x="128" y="142" font-family="Arial, sans-serif" font-size="76" font-weight="800" text-anchor="middle" fill="#EAF4FF" letter-spacing="2">SK</text>
+  <text x="128" y="198" font-family="Arial, sans-serif" font-size="24" font-weight="700" text-anchor="middle" fill="#B7CCE4" letter-spacing="2">RINGWORLD</text>
+</svg>

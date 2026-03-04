@@ -1,0 +1,33 @@
+{
+  "id": "ringworld-content",
+  "title": "Ringworld Content",
+  "description": "Companion content module for Ringworld: one-click import for skills, species, pursuits, weapons, armor, and gear.",
+  "version": "0.1.0",
+  "url": "https://github.com/slaguru666/Ringworld",
+  "manifest": "https://raw.githubusercontent.com/slaguru666/Ringworld/main/ringworld-content/module.json",
+  "download": "https://raw.githubusercontent.com/slaguru666/Ringworld/main/dist/ringworld-content.zip",
+  "compatibility": {
+    "minimum": "12",
+    "verified": "13.351",
+    "maximum": "13"
+  },
+  "authors": [
+    {
+      "name": "Codex"
+    }
+  ],
+  "esmodules": [
+    "module/ringworld-content.mjs"
+  ],
+  "relationships": {
+    "systems": [
+      {
+        "id": "ringworld",
+        "type": "system",
+        "compatibility": {
+          "minimum": "0.1.0"
+        }
+      }
+    ]
+  }
+}

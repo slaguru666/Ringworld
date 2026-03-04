@@ -1,0 +1,35 @@
+<form class="ringworld-sheet item-sheet species-sheet" autocomplete="off">
+  <header class="sheet-header">
+    <input name="name" type="text" value="{{item.name}}" placeholder="Species Name" />
+  </header>
+
+  <section class="panel">
+    <div class="char-grid">
+      <label>Playable <input type="checkbox" name="system.playable" {{checked system.playable}} /></label>
+      <label>Gravity
+        <select name="system.gravity">
+          <option value="light" {{#if (eq system.gravity "light")}}selected{{/if}}>Light</option>
+          <option value="normal" {{#if (eq system.gravity "normal")}}selected{{/if}}>Normal</option>
+          <option value="heavy" {{#if (eq system.gravity "heavy")}}selected{{/if}}>Heavy</option>
+        </select>
+      </label>
+      <label>Homeworld <input type="text" name="system.homeworld" value="{{system.homeworld}}" /></label>
+    </div>
+
+    <h3>Characteristic Modifiers</h3>
+    <div class="char-grid">
+      <label>STR <input type="number" name="system.modifiers.str" value="{{system.modifiers.str}}" /></label>
+      <label>MAS <input type="number" name="system.modifiers.mas" value="{{system.modifiers.mas}}" /></label>
+      <label>CON <input type="number" name="system.modifiers.con" value="{{system.modifiers.con}}" /></label>
+      <label>INT <input type="number" name="system.modifiers.int" value="{{system.modifiers.int}}" /></label>
+      <label>POW <input type="number" name="system.modifiers.pow" value="{{system.modifiers.pow}}" /></label>
+      <label>DEX <input type="number" name="system.modifiers.dex" value="{{system.modifiers.dex}}" /></label>
+      <label>APP <input type="number" name="system.modifiers.app" value="{{system.modifiers.app}}" /></label>
+      <label>EDU <input type="number" name="system.modifiers.edu" value="{{system.modifiers.edu}}" /></label>
+      <label>AGE <input type="number" name="system.modifiers.age" value="{{system.modifiers.age}}" /></label>
+    </div>
+
+    <label>Notes</label>
+    <textarea name="system.notes">{{system.notes}}</textarea>
+  </section>
+</form>

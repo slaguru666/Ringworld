@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Bioscanner">
+  <rect width="64" height="64" rx="8" fill="#000000"/>
+  <rect x="3" y="3" width="58" height="58" rx="7" fill="none" stroke="#7fffd4" stroke-width="2" opacity="0.75"/>
+  <path d="M16 31h8l4-7 6 15 4-8h10" stroke="#7fffd4" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="8" y="45" width="48" height="13" rx="3" fill="#000000" opacity="0.92"/>
+  <text x="32" y="54" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="700" fill="#7fffd4">BS</text>
+</svg>

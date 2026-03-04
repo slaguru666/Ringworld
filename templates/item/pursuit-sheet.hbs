@@ -1,0 +1,41 @@
+<form class="ringworld-sheet item-sheet pursuit-sheet" autocomplete="off">
+  <header class="sheet-header">
+    <input name="name" type="text" value="{{item.name}}" placeholder="Pursuit Name" />
+  </header>
+
+  <section class="panel">
+    <div class="char-grid">
+      <label>Roll Range <input type="text" name="system.rollRange" value="{{system.rollRange}}" /></label>
+      <label>Wealth Value <input type="number" name="system.wealthValue" value="{{system.wealthValue}}" /></label>
+      <label>Occupation Points / Year <input type="number" name="system.occupationPointsPerYear" value="{{system.occupationPointsPerYear}}" /></label>
+    </div>
+
+    <h3>Fixed Skills</h3>
+    <ol class="item-list">
+      {{#each fixedSkills as |skill|}}
+        <li class="item">
+          <div>{{skill}}</div>
+        </li>
+      {{/each}}
+    </ol>
+
+    {{#if optionalGroups.length}}
+      <h3>Optional Skill Groups</h3>
+      {{#each optionalGroups as |group|}}
+        <div class="panel">
+          <p><strong>Choose {{group.choose}}</strong></p>
+          <ol class="item-list">
+            {{#each group.skills as |skill|}}
+              <li class="item">
+                <div>{{skill}}</div>
+              </li>
+            {{/each}}
+          </ol>
+        </div>
+      {{/each}}
+    {{/if}}
+
+    <label>Notes</label>
+    <textarea name="system.notes">{{system.notes}}</textarea>
+  </section>
+</form>

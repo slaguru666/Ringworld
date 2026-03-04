@@ -1,0 +1,24 @@
+<form class="ringworld-sheet item-sheet gear-sheet" autocomplete="off">
+  <header class="sheet-header">
+    <input name="name" type="text" value="{{item.name}}" placeholder="Gear Name" />
+  </header>
+
+  <section class="panel">
+    <div class="char-grid">
+      <label>Equipped <input type="checkbox" name="system.equipped" {{checked system.equipped}} /></label>
+      <label>Stowed <input type="checkbox" name="system.stowed" {{checked system.stowed}} /></label>
+      <label>Weight <input type="number" step="0.1" name="system.weight" value="{{system.weight}}" /></label>
+      <label>Cost (Stars) <input type="number" name="system.cost" value="{{system.cost}}" /></label>
+      <label>Energy Use <input type="number" name="system.energyUse" value="{{system.energyUse}}" /></label>
+      <label>Is Power Pack <input type="checkbox" name="system.isPowerPack" {{checked system.isPowerPack}} /></label>
+      <label>Pack Energy <input type="number" name="system.energy.value" value="{{system.energy.value}}" /></label>
+      <label>Pack Energy Max <input type="number" name="system.energy.max" value="{{system.energy.max}}" /></label>
+    </div>
+
+    <label>Power Supply Notes</label>
+    <textarea name="system.powerSupplyNotes">{{system.powerSupplyNotes}}</textarea>
+
+    <label>Notes</label>
+    <textarea name="system.notes">{{system.notes}}</textarea>
+  </section>
+</form>

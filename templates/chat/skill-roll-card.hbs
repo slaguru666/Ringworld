@@ -1,0 +1,18 @@
+<div class="ringworld-chat-card ringworld-chat-skill">
+  <header class="rw-chat-header">
+    <img class="rw-chat-actor-img" src="{{actorImg}}" alt="{{actorName}}" />
+    <div class="rw-chat-header-text">
+      <h3>{{actorName}}</h3>
+      <p class="rw-chat-subtitle">
+        {{#if skillImg}}<img class="rw-chat-tag-img" src="{{skillImg}}" alt="{{skillName}}" />{{/if}}
+        {{skillName}}
+      </p>
+    </div>
+  </header>
+  <p><strong>Roll:</strong> {{roll}} vs <strong>Target:</strong> {{target}}</p>
+  <p class="rw-chat-outcome {{#if isSuccess}}success{{else}}failure{{/if}}">
+    {{outcomeLabel}}
+  </p>
+  {{#if isSpecial}}<p class="rw-chat-notes">Special Success.</p>{{/if}}
+  {{#if isFumble}}<p class="rw-chat-notes">Fumble.</p>{{/if}}
+</div>

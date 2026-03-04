@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Power Pack R100">
+  <rect width="64" height="64" rx="8" fill="#000000"/>
+  <rect x="3" y="3" width="58" height="58" rx="7" fill="none" stroke="#8cff9d" stroke-width="2" opacity="0.75"/>
+  <rect x="20" y="16" width="24" height="24" rx="4" fill="none" stroke="#8cff9d" stroke-width="3"/><rect x="28" y="12" width="8" height="4" rx="1" fill="#8cff9d"/><path d="M31 21h2v5h3l-5 8 1-5h-3z" fill="#8cff9d"/>
+  <rect x="8" y="45" width="48" height="13" rx="3" fill="#000000" opacity="0.92"/>
+  <text x="32" y="54" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="700" fill="#8cff9d">100</text>
+</svg>

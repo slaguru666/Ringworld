@@ -1,0 +1,52 @@
+{
+  "id": "ringworld",
+  "title": "Ringworld",
+  "description": "Ringworld RPG-compatible percentile system (BRP-like)",
+  "version": "0.1.0",
+  "url": "https://github.com/slaguru666/Ringworld",
+  "manifest": "https://raw.githubusercontent.com/slaguru666/Ringworld/main/system.json",
+  "download": "https://raw.githubusercontent.com/slaguru666/Ringworld/main/dist/ringworld-system.zip",
+  "compatibility": {
+    "minimum": "12",
+    "verified": "13.351",
+    "maximum": "13"
+  },
+  "authors": [
+    {
+      "name": "Codex"
+    }
+  ],
+  "esmodules": [
+    "module/ringworld.mjs"
+  ],
+  "styles": [
+    "styles/ringworld.css"
+  ],
+  "languages": [
+    {
+      "lang": "en",
+      "name": "English",
+      "path": "lang/en.json"
+    }
+  ],
+  "documentTypes": {
+    "Actor": {
+      "explorer": {},
+      "creature": {},
+      "vehicle": {}
+    },
+    "Item": {
+      "skill": {},
+      "weapon": {},
+      "armor": {},
+      "gear": {},
+      "species": {},
+      "pursuit": {}
+    }
+  },
+  "grid": {
+    "units": "m"
+  },
+  "primaryTokenAttribute": "system.generalHp.value",
+  "secondaryTokenAttribute": "system.resources.energy.value"
+}

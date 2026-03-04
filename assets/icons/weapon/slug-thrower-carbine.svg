@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Slug Thrower Carbine">
+  <rect width="64" height="64" rx="8" fill="#000000"/>
+  <rect x="3" y="3" width="58" height="58" rx="7" fill="none" stroke="#ffc27a" stroke-width="2" opacity="0.75"/>
+  <rect x="15" y="27" width="27" height="6" rx="2" fill="#ffc27a"/><rect x="39" y="25" width="9" height="3" fill="#ffc27a"/><path d="M24 33l-3 7h6l3-7" fill="#ffc27a"/>
+  <rect x="8" y="45" width="48" height="13" rx="3" fill="#000000" opacity="0.92"/>
+  <text x="32" y="54" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="700" fill="#ffc27a">SC</text>
+</svg>

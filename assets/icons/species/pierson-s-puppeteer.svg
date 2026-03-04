@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Pierson's Puppeteer">
+  <rect width="64" height="64" rx="8" fill="#000000"/>
+  <rect x="3" y="3" width="58" height="58" rx="7" fill="none" stroke="#c0ff9a" stroke-width="2" opacity="0.75"/>
+  <circle cx="25" cy="27" r="5" fill="#c0ff9a"/><circle cx="39" cy="27" r="5" fill="#c0ff9a"/><path d="M25 17V10M39 17V10M25 10h14" stroke="#c0ff9a" stroke-width="2" fill="none"/><path d="M20 39h24" stroke="#c0ff9a" stroke-width="3"/>
+  <rect x="8" y="45" width="48" height="13" rx="3" fill="#000000" opacity="0.92"/>
+  <text x="32" y="54" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="700" fill="#c0ff9a">PP</text>
+</svg>

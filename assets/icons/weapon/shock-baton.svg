@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Shock Baton">
+  <rect width="64" height="64" rx="8" fill="#000000"/>
+  <rect x="3" y="3" width="58" height="58" rx="7" fill="none" stroke="#ffe38a" stroke-width="2" opacity="0.75"/>
+  <rect x="22" y="25" width="20" height="8" rx="4" fill="#ffe38a"/><path d="M18 29h4M42 29h4" stroke="#ffe38a" stroke-width="3"/>
+  <rect x="8" y="45" width="48" height="13" rx="3" fill="#000000" opacity="0.92"/>
+  <text x="32" y="54" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="700" fill="#ffe38a">SB</text>
+</svg>

@@ -1,0 +1,52 @@
+<form class="ringworld-sheet item-sheet weapon-sheet" autocomplete="off">
+  <header class="sheet-header">
+    <input name="name" type="text" value="{{item.name}}" placeholder="Weapon Name" />
+    <button type="button" class="use-weapon">Use Weapon</button>
+  </header>
+
+  <section class="panel">
+    <div class="char-grid">
+      <label>Equipped <input type="checkbox" name="system.equipped" {{checked system.equipped}} /></label>
+      <label>Stowed <input type="checkbox" name="system.stowed" {{checked system.stowed}} /></label>
+      <label>Weight (kg) <input type="number" step="0.1" name="system.weight" value="{{system.weight}}" /></label>
+      <label>Linked Skill Name <input type="text" name="system.linkedSkill" value="{{system.linkedSkill}}" /></label>
+      <label>Linked Skill
+        <select name="system.linkedSkillId">
+          <option value="">(none)</option>
+          {{#each skills as |skill|}}
+            <option value="{{skill.id}}" {{#if (eq ../system.linkedSkillId skill.id)}}selected{{/if}}>{{skill.name}}</option>
+          {{/each}}
+        </select>
+      </label>
+      <label>Attack Type
+        <select name="system.attackType">
+          <option value="melee" {{#if (eq system.attackType "melee")}}selected{{/if}}>Melee</option>
+          <option value="ranged" {{#if (eq system.attackType "ranged")}}selected{{/if}}>Ranged</option>
+        </select>
+      </label>
+      <label>Damage Formula <input type="text" name="system.damageFormula" value="{{system.damageFormula}}" /></label>
+      <label>Range Close <input type="text" name="system.range.close" value="{{system.range.close}}" /></label>
+      <label>Range Medium <input type="text" name="system.range.medium" value="{{system.range.medium}}" /></label>
+      <label>Range Long <input type="text" name="system.range.long" value="{{system.range.long}}" /></label>
+      <label>Energy Used / Attack <input type="number" name="system.energyUsedPerAttack" value="{{system.energyUsedPerAttack}}" /></label>
+      <label>Ammo Used / Attack <input type="number" name="system.ammoUsedPerAttack" value="{{system.ammoUsedPerAttack}}" /></label>
+      <label>Power Source
+        <select name="system.powerSource">
+          <option value="actor" {{#if (eq system.powerSource "actor")}}selected{{/if}}>Actor Energy Pool</option>
+          <option value="powerPack" {{#if (eq system.powerSource "powerPack")}}selected{{/if}}>Power Pack Item</option>
+        </select>
+      </label>
+      <label>Power Pack
+        <select name="system.powerPackId">
+          <option value="">(none)</option>
+          {{#each powerPacks as |pack|}}
+            <option value="{{pack.id}}" {{#if (eq ../system.powerPackId pack.id)}}selected{{/if}}>{{pack.name}} ({{pack.system.energy.value}}/{{pack.system.energy.max}})</option>
+          {{/each}}
+        </select>
+      </label>
+    </div>
+
+    <label>Notes</label>
+    <textarea name="system.notes">{{system.notes}}</textarea>
+  </section>
+</form>

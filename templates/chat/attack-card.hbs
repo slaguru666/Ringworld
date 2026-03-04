@@ -1,0 +1,41 @@
+<div class="ringworld-chat-card ringworld-chat-attack">
+  <header class="rw-chat-header">
+    <img class="rw-chat-actor-img" src="{{actorImg}}" alt="{{actorName}}" />
+    <div class="rw-chat-header-text">
+      <h3>{{actorName}} attacks {{targetName}}</h3>
+      <p class="rw-chat-outcome {{#if isSuccess}}success{{else}}failure{{/if}}">{{attackOutcomeLabel}}</p>
+    </div>
+  </header>
+
+  <div class="rw-chat-tags">
+    <span class="rw-chat-tag">
+      {{#if weaponImg}}<img class="rw-chat-tag-img" src="{{weaponImg}}" alt="{{weaponName}}" />{{/if}}
+      <strong>Weapon</strong>: {{weaponName}}
+    </span>
+    <span class="rw-chat-tag">
+      {{#if skillImg}}<img class="rw-chat-tag-img" src="{{skillImg}}" alt="{{skillName}}" />{{/if}}
+      <strong>Skill</strong>: {{skillName}}
+    </span>
+  </div>
+
+  <p><strong>Attack:</strong> {{attackRoll}} vs {{attackTarget}}</p>
+
+  {{#if isSuccess}}
+    <p class="rw-chat-hitline">
+      <span class="rw-chat-hit-label">Hit Location</span>
+      <span class="rw-chat-hit-value">{{hitLocationLabel}}</span>{{#if hitLocationRoll}} <span class="rw-chat-hit-roll">(rolled {{hitLocationRoll}})</span>{{/if}}
+    </p>
+    <p class="rw-chat-damage-line">
+      <span class="rw-chat-damage-label">Total Damage</span>
+      <span class="rw-chat-damage-value">{{finalDamage}}</span>
+      <span class="rw-chat-damage-breakdown">({{rawDamage}} - {{armor}})</span>
+    </p>
+    {{#if hasTarget}}
+      <p><strong>Remaining Location HP:</strong> {{remainingLocationHp}}</p>
+      <p><strong>Remaining General HP:</strong> {{remainingGeneralHp}}</p>
+    {{/if}}
+  {{/if}}
+
+  <p><strong>Energy:</strong> {{energySourceLabel}} spent {{energyCost}}, remaining {{energyRemaining}}</p>
+  <p class="rw-chat-notes">{{notes}}</p>
+</div>

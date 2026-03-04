@@ -1,0 +1,39 @@
+<form class="ringworld-sheet item-sheet armor-sheet" autocomplete="off">
+  <header class="sheet-header">
+    <input name="name" type="text" value="{{item.name}}" placeholder="Armor Name" />
+  </header>
+
+  <section class="panel">
+    <div class="char-grid">
+      <label>Equipped <input type="checkbox" name="system.equipped" {{checked system.equipped}} /></label>
+      <label>Stowed <input type="checkbox" name="system.stowed" {{checked system.stowed}} /></label>
+      <label>Weight (kg) <input type="number" step="0.1" name="system.weight" value="{{system.weight}}" /></label>
+      <label>Base Armor Value <input type="number" name="system.value" value="{{system.value}}" /></label>
+    </div>
+
+    <h3>Coverage</h3>
+    <div class="condition-grid">
+      <label><input type="checkbox" name="system.coverage.rLeg" {{checked system.coverage.rLeg}} /> Right Leg</label>
+      <label><input type="checkbox" name="system.coverage.lLeg" {{checked system.coverage.lLeg}} /> Left Leg</label>
+      <label><input type="checkbox" name="system.coverage.abdomen" {{checked system.coverage.abdomen}} /> Abdomen</label>
+      <label><input type="checkbox" name="system.coverage.chest" {{checked system.coverage.chest}} /> Chest</label>
+      <label><input type="checkbox" name="system.coverage.rArm" {{checked system.coverage.rArm}} /> Right Arm</label>
+      <label><input type="checkbox" name="system.coverage.lArm" {{checked system.coverage.lArm}} /> Left Arm</label>
+      <label><input type="checkbox" name="system.coverage.head" {{checked system.coverage.head}} /> Head</label>
+    </div>
+
+    <h3>Per-Location Override (0 = use base value)</h3>
+    <div class="char-grid">
+      <label>Right Leg <input type="number" name="system.perLocation.rLeg" value="{{system.perLocation.rLeg}}" /></label>
+      <label>Left Leg <input type="number" name="system.perLocation.lLeg" value="{{system.perLocation.lLeg}}" /></label>
+      <label>Abdomen <input type="number" name="system.perLocation.abdomen" value="{{system.perLocation.abdomen}}" /></label>
+      <label>Chest <input type="number" name="system.perLocation.chest" value="{{system.perLocation.chest}}" /></label>
+      <label>Right Arm <input type="number" name="system.perLocation.rArm" value="{{system.perLocation.rArm}}" /></label>
+      <label>Left Arm <input type="number" name="system.perLocation.lArm" value="{{system.perLocation.lArm}}" /></label>
+      <label>Head <input type="number" name="system.perLocation.head" value="{{system.perLocation.head}}" /></label>
+    </div>
+
+    <label>Notes</label>
+    <textarea name="system.notes">{{system.notes}}</textarea>
+  </section>
+</form>

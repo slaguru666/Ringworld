@@ -1,0 +1,74 @@
+[
+  {
+    "name": "Handgun, Energy",
+    "type": "skill",
+    "system": {
+      "value": 45,
+      "category": "Perception",
+      "specialization": ""
+    }
+  },
+  {
+    "name": "Laser Pistol",
+    "type": "weapon",
+    "system": {
+      "linkedSkill": "Handgun, Energy",
+      "linkedSkillId": "",
+      "attackType": "ranged",
+      "damageFormula": "1d10+1",
+      "range": {
+        "close": "Short",
+        "medium": "Medium",
+        "long": "Long"
+      },
+      "energyUsedPerAttack": 2,
+      "ammoUsedPerAttack": 0,
+      "powerSource": "powerPack",
+      "powerPackId": "",
+      "notes": "Sample energy sidearm"
+    }
+  },
+  {
+    "name": "Soft Combat Vest",
+    "type": "armor",
+    "system": {
+      "equipped": true,
+      "value": 2,
+      "coverage": {
+        "rLeg": false,
+        "lLeg": false,
+        "abdomen": true,
+        "chest": true,
+        "rArm": false,
+        "lArm": false,
+        "head": false
+      },
+      "perLocation": {
+        "rLeg": 0,
+        "lLeg": 0,
+        "abdomen": 0,
+        "chest": 0,
+        "rArm": 0,
+        "lArm": 0,
+        "head": 0
+      },
+      "notes": "Sample armor"
+    }
+  },
+  {
+    "name": "Power Pack A",
+    "type": "gear",
+    "system": {
+      "weight": 1,
+      "cost": 100,
+      "energyUse": 0,
+      "powerSupplyNotes": "Standard power pack",
+      "isPowerPack": true,
+      "energy": {
+        "value": 20,
+        "max": 20
+      },
+      "notes": "Sample pack for energy weapons"
+    }
+  }
+]

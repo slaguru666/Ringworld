@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Field Toolkit">
+  <rect width="64" height="64" rx="8" fill="#000000"/>
+  <rect x="3" y="3" width="58" height="58" rx="7" fill="none" stroke="#ffd77f" stroke-width="2" opacity="0.75"/>
+  <path d="M40 18a7 7 0 0 0-8 8L18 40l6 6 14-14a7 7 0 0 0 8-8l-5 4z" fill="#ffd77f"/>
+  <rect x="8" y="45" width="48" height="13" rx="3" fill="#000000" opacity="0.92"/>
+  <text x="32" y="54" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="700" fill="#ffd77f">FT</text>
+</svg>

@@ -1,0 +1,62 @@
+<form class="ringworld-sheet creature-sheet" autocomplete="off">
+  <header class="sheet-header">
+    <input name="name" type="text" value="{{actor.name}}" placeholder="Creature Name" />
+    <div class="resource-row">
+      <label>General HP</label>
+      <input type="number" name="system.generalHp.value" value="{{system.generalHp.value}}" />
+      <span>/ {{system.generalHp.max}}</span>
+      <button type="button" class="roll-hit-location">Roll Hit Location</button>
+    </div>
+  </header>
+
+  <section class="panel">
+    <h3>Hit Locations</h3>
+    <div class="location-list">
+      {{#each hitLocations as |loc|}}
+        <div class="location-row">
+          <strong>{{loc.label}} <small>(d20 {{loc.rollRange}})</small></strong>
+          <label>HP <input type="number" name="system.hitLocations.{{loc.slug}}.hp.value" value="{{loc.hp.value}}" /></label>
+          <span>/ {{loc.hp.max}}</span>
+          <label>Armor <input type="number" name="system.hitLocations.{{loc.slug}}.armor" value="{{loc.armor}}" /></label>
+        </div>
+      {{/each}}
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="toolbar">
+      <button type="button" class="item-create" data-type="skill">Add Skill</button>
+      <button type="button" class="item-create" data-type="weapon">Add Weapon</button>
+    </div>
+
+    <h3>Skills</h3>
+    <ol class="item-list">
+      {{#each skills as |item|}}
+        <li class="item" data-item-id="{{item.id}}">
+          <div>{{item.name}}</div>
+          <div>{{item.system.value}}%</div>
+          <div class="actions">
+            <button type="button" class="item-roll-skill">Roll</button>
+            <button type="button" class="item-edit">Edit</button>
+            <button type="button" class="item-delete">Delete</button>
+          </div>
+        </li>
+      {{/each}}
+    </ol>
+
+    <h3>Weapons</h3>
+    <ol class="item-list">
+      {{#each weapons as |item|}}
+        <li class="item" data-item-id="{{item.id}}">
+          <div>{{item.name}}</div>
+          <div>{{item.system.damageFormula}}</div>
+          <div class="actions">
+            <button type="button" class="item-use-weapon">Use</button>
+            <button type="button" class="item-edit">Edit</button>
+            <button type="button" class="item-delete">Delete</button>
+          </div>
+        </li>
+      {{/each}}
+    </ol>
+  </section>
+</form>

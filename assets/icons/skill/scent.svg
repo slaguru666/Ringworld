@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <rect width="256" height="256" rx="22" fill="#050709"/>
+  <rect x="12" y="12" width="232" height="232" rx="18" fill="none" stroke="#FFB25A" stroke-width="6" opacity="0.95"/>
+  <rect x="24" y="164" width="208" height="56" rx="10" fill="#0B1118" stroke="#FFB25A" stroke-width="2" opacity="0.9"/>
+  <text x="128" y="132" font-family="Arial, sans-serif" font-size="80" font-weight="800" text-anchor="middle" fill="#FFB25A" letter-spacing="2">SC</text>
+  <text x="128" y="201" font-family="Arial, sans-serif" font-size="28" font-weight="700" text-anchor="middle" fill="#EAF4FF" letter-spacing="2">PER</text>
+</svg>
