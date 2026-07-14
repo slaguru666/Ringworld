@@ -10,6 +10,7 @@ import { getActorHitLocationSchema, listHitLocationSchemas } from "../../hit-loc
 import { PURSUIT_CATALOG } from "../../world-catalog";
 import { outcomeLabel, rollPercentile } from "../../utils/percentile";
 import { postSkillRollCard } from "../../chat";
+import { promptCharacteristicCheck } from "../../mechanics";
 
 const BaseActorSheet = (foundry as any).appv1.sheets.ActorSheet;
 
@@ -777,86 +778,6 @@ export class RingworldExplorerSheet extends BaseActorSheet {
     await this.syncSkillsFromBuilderState(nextState);
   }
 
-  private async rollCharacteristicCheck(characterKey: string, label: string): Promise<void> {
-    const validKeys = new Set(["str", "mas", "con", "int", "pow", "dex", "app", "edu", "age"]);
-    if (!validKeys.has(characterKey)) return;
-
-    const base = Math.max(0, toInt((this.actor as any).system?.characteristics?.[characterKey], 0));
-    const content = `
-      <form class="rw-stat-roll-form">
-        <div class="form-group">
-          <label>Characteristic</label>
-          <input type="text" value="${foundry.utils.escapeHTML(label)}" disabled />
-        </div>
-        <div class="form-group">
-          <label>Base Value</label>
-          <input type="number" value="${base}" disabled />
-        </div>
-        <div class="form-group">
-          <label>Multiplier</label>
-          <select name="multiplier">
-            <option value="1">x1</option>
-            <option value="2">x2</option>
-            <option value="3">x3</option>
-            <option value="4">x4</option>
-            <option value="5">x5</option>
-            <option value="6">x6</option>
-            <option value="7">x7</option>
-          </select>
-        </div>
-        <p class="hint">Roll d100 against Characteristic x Multiplier.</p>
-      </form>
-    `;
-
-    const multiplier = await new Promise<number | null>((resolve) => {
-      let settled = false;
-      const done = (value: number | null) => {
-        if (settled) return;
-        settled = true;
-        resolve(value);
-      };
-
-      new Dialog({
-        title: `${label} Check`,
-        content,
-        buttons: {
-          roll: {
-            label: "Roll",
-            callback: (dlgHtml: JQuery) => {
-              const selected = Number((dlgHtml[0]?.querySelector("select[name='multiplier']") as HTMLSelectElement | null)?.value || 1);
-              const safeMultiplier = Math.max(1, Math.min(7, Math.floor(selected || 1)));
-              done(safeMultiplier);
-            }
-          },
-          cancel: {
-            label: "Cancel",
-            callback: () => done(null)
-          }
-        },
-        default: "roll",
-        close: () => done(null)
-      }).render(true);
-    });
-
-    if (!multiplier) return;
-    const target = clampPercent(base * multiplier);
-    const result = await rollPercentile(target);
-
-    await postSkillRollCard({
-      actor: this.actor,
-      actorName: this.actor.name,
-      actorImg: this.actor.img,
-      skillName: `${label} x${multiplier}`,
-      skillImg: DEFAULT_SKILL_ICON,
-      roll: result.roll,
-      target: result.target,
-      outcomeLabel: outcomeLabel(result.outcome),
-      isSuccess: result.isSuccess,
-      isSpecial: result.isSpecial,
-      isFumble: result.isFumble
-    });
-  }
-
   activateListeners(html: JQuery): void {
     super.activateListeners(html);
 
@@ -873,7 +794,7 @@ export class RingworldExplorerSheet extends BaseActorSheet {
       const key = String(button.dataset.char || "").trim().toLowerCase();
       const label = String(button.dataset.label || key.toUpperCase());
       if (!key) return;
-      await this.rollCharacteristicCheck(key, label);
+      await promptCharacteristicCheck(this.actor, key, label);
     });
 
     html.find(".item-create").on("click", async (event) => {
@@ -920,6 +841,13 @@ export class RingworldExplorerSheet extends BaseActorSheet {
       const li = (event.currentTarget as HTMLElement).closest(".item");
       if (!li?.dataset.itemId) return;
       await (this.actor as any).useWeaponById(li.dataset.itemId);
+    });
+
+    html.find(".item-reload-weapon").on("click", async (event) => {
+      event.preventDefault();
+      const li = (event.currentTarget as HTMLElement).closest(".item");
+      if (!li?.dataset.itemId) return;
+      await (this.actor as any).reloadWeaponById(li.dataset.itemId);
     });
 
     html.find(".item-toggle-equipped").on("click", async (event) => {

@@ -18,6 +18,45 @@ import { initializeImpulseTracker } from "./module/impulse-tracker";
 import { DEFAULT_SKILL_ICON, baseSkillByName, resolveSkillIcon } from "./module/skill-icons";
 
 const ENCUMBRANCE_DATA_MIGRATION_VERSION = 2;
+const HP_DATA_MIGRATION_VERSION = 1;
+
+// Under the pre-0.5 HP logic, any actor whose stored HP value was >= its stale
+// stored max displayed as full (the value was healed to max on every prepare).
+// Migrate those stored values to null ("never set" = derived full) so the new
+// source-authoritative HP logic preserves what tables actually saw.
+async function migrateActorHpData(): Promise<number> {
+  if (!game.user?.isGM) return 0;
+  let touched = 0;
+
+  const buildActorPatch = (sourceSystem: any): Record<string, unknown> | null => {
+    const patch: Record<string, unknown> = {};
+    const gv = sourceSystem?.generalHp?.value;
+    const gm = sourceSystem?.generalHp?.max;
+    if (gv !== null && gv !== undefined && Number(gv) >= Number(gm ?? 0)) {
+      patch["system.generalHp.value"] = null;
+    }
+    for (const [slug, loc] of Object.entries<any>(sourceSystem?.hitLocations ?? {})) {
+      const lv = loc?.hp?.value;
+      const lm = loc?.hp?.max;
+      if (lv === null || lv === undefined) continue;
+      if (Number(lv) >= Number(lm ?? 0) || (Number(lm ?? 0) <= 1 && Number(lv) <= 1)) {
+        patch[`system.hitLocations.${slug}.hp.value`] = null;
+      }
+    }
+    return Object.keys(patch).length ? patch : null;
+  };
+
+  for (const actor of game.actors ?? []) {
+    if ((actor as any).type !== "explorer" && (actor as any).type !== "creature") continue;
+    const patch = buildActorPatch((actor as any)._source?.system ?? {});
+    if (patch) {
+      await actor.update(patch);
+      touched += 1;
+    }
+  }
+
+  return touched;
+}
 
 function normName(value: unknown): string {
   return String(value ?? "").trim().toLowerCase();
@@ -222,6 +261,28 @@ Hooks.once("init", async () => {
     type: Number,
     default: 0
   });
+  game.settings.register("ringworld", "hpDataMigrationVersion", {
+    scope: "world",
+    config: false,
+    type: Number,
+    default: 0
+  });
+  game.settings.register("ringworld", "automateSpecialDamage", {
+    name: "Automate Special Success Damage",
+    hint: "When an attack is a Special Success, roll the weapon damage dice twice and sum them.",
+    scope: "world",
+    config: true,
+    type: Boolean,
+    default: true
+  });
+  game.settings.register("ringworld", "promptDefenderDodge", {
+    name: "Prompt Defender Dodge",
+    hint: "After a successful attack on a target, offer a Dodge roll before damage is applied. A successful dodge evades a normal hit; only a special dodge evades a special hit.",
+    scope: "world",
+    config: true,
+    type: Boolean,
+    default: true
+  });
 
   Handlebars.registerHelper("eq", (a: unknown, b: unknown) => a === b);
   Handlebars.registerHelper("or", (a: unknown, b: unknown) => Boolean(a || b));
@@ -264,6 +325,15 @@ Hooks.once("ready", async () => {
       await game.settings.set("ringworld", "encumbranceDataMigrationVersion", ENCUMBRANCE_DATA_MIGRATION_VERSION);
       if (touched > 0) {
         ui.notifications?.info(`Ringworld encumbrance migration updated ${touched} actor items.`);
+      }
+    }
+
+    const hpMigratedVersion = Number(game.settings.get("ringworld", "hpDataMigrationVersion") ?? 0);
+    if (hpMigratedVersion < HP_DATA_MIGRATION_VERSION) {
+      const touched = await migrateActorHpData();
+      await game.settings.set("ringworld", "hpDataMigrationVersion", HP_DATA_MIGRATION_VERSION);
+      if (touched > 0) {
+        ui.notifications?.info(`Ringworld HP migration updated ${touched} actors.`);
       }
     }
   }

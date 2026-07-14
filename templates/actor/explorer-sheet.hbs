@@ -69,7 +69,7 @@
         <div class="rw-attribute-board">
           <div class="attr-row">
             <div class="lhs"><button type="button" class="roll-characteristic stat-roll-btn" data-char="str" data-label="STR">STR</button><input type="number" name="system.characteristics.str" value="{{system.characteristics.str}}" /></div>
-            <div class="rhs"><span>Damage Mod</span><input type="text" name="system.combat.damageMod" value="{{system.combat.damageMod}}" /></div>
+            <div class="rhs"><span>Damage Mod</span><input type="text" value="{{system.combat.damageMod}}" readonly /></div>
           </div>
           <div class="attr-row">
             <div class="lhs"><button type="button" class="roll-characteristic stat-roll-btn" data-char="mas" data-label="MAS">MAS</button><input type="number" name="system.characteristics.mas" value="{{system.characteristics.mas}}" /></div>
@@ -87,7 +87,7 @@
             <div class="rhs">
               <span>Health Roll</span>
               <span class="inline-pair">
-                <input type="number" name="system.derivedRolls.health" value="{{system.derivedRolls.health}}" />
+                <input type="number" value="{{system.derivedRolls.health}}" readonly />
                 <span>%</span>
                 <button type="button" class="roll-derived icon-btn" data-check="health" title="Roll Health" aria-label="Roll Health"><i class="fas fa-dice-d20"></i></button>
               </span>
@@ -98,7 +98,7 @@
             <div class="rhs">
               <span>Reasoning Roll</span>
               <span class="inline-pair">
-                <input type="number" name="system.derivedRolls.reasoning" value="{{system.derivedRolls.reasoning}}" />
+                <input type="number" value="{{system.derivedRolls.reasoning}}" readonly />
                 <span>%</span>
                 <button type="button" class="roll-derived icon-btn" data-check="reasoning" title="Roll Reasoning" aria-label="Roll Reasoning"><i class="fas fa-dice-d20"></i></button>
               </span>
@@ -109,7 +109,7 @@
             <div class="rhs">
               <span>Luck Roll</span>
               <span class="inline-pair">
-                <input type="number" name="system.derivedRolls.luck" value="{{system.derivedRolls.luck}}" />
+                <input type="number" value="{{system.derivedRolls.luck}}" readonly />
                 <span>%</span>
                 <button type="button" class="roll-derived icon-btn" data-check="luck" title="Roll Luck" aria-label="Roll Luck"><i class="fas fa-dice-d20"></i></button>
               </span>
@@ -120,7 +120,7 @@
             <div class="rhs">
               <span>Dodge Roll</span>
               <span class="inline-pair">
-                <input type="number" name="system.derivedRolls.dodge" value="{{system.derivedRolls.dodge}}" />
+                <input type="number" value="{{system.derivedRolls.dodge}}" readonly />
                 <span>%</span>
                 <button type="button" class="roll-derived icon-btn" data-check="dodge" title="Roll Dodge" aria-label="Roll Dodge"><i class="fas fa-dice-d20"></i></button>
               </span>
@@ -426,10 +426,11 @@
               <div class="item-title"><img class="item-icon" src="{{item.img}}" alt="" /><span>{{item.name}}</span></div>
               <div>{{item.system.weight}}kg</div>
               <div>{{#if item.system.stowed}}Stowed{{else}}{{#if item.system.equipped}}Equipped{{else}}Carried{{/if}}{{/if}} | {{item.system.linkedSkill}}</div>
-              <div>{{item.system.damageFormula}}</div>
+              <div>{{item.system.damageFormula}}{{#if item.system.ammo.max}} <span class="rw-ammo-badge">{{item.system.ammo.value}}/{{item.system.ammo.max}}</span>{{/if}}</div>
               <div>{{item.system.range.close}} / {{item.system.range.medium}} / {{item.system.range.long}}</div>
               <div class="actions">
                 <button type="button" class="item-use-weapon icon-btn" title="Use Weapon" aria-label="Use Weapon"><i class="fas fa-dice-d20"></i></button>
+                {{#if item.system.ammo.max}}<button type="button" class="item-reload-weapon icon-btn" title="Reload" aria-label="Reload"><i class="fas fa-rotate"></i></button>{{/if}}
                 <button type="button" class="item-toggle-equipped icon-btn" title="{{#if item.system.equipped}}Set Not Equipped{{else}}Set Equipped{{/if}}" aria-label="Toggle Equipped"><i class="fas fa-hand-paper"></i></button>
                 <button type="button" class="item-toggle-stowed icon-btn" title="{{#if item.system.stowed}}Unstow{{else}}Stow{{/if}}" aria-label="Toggle Stowed"><i class="fas fa-box"></i></button>
                 <button type="button" class="item-edit icon-btn" title="Edit Weapon" aria-label="Edit Weapon"><i class="fas fa-pen"></i></button>

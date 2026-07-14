@@ -1,6 +1,7 @@
 import { SYSTEM_ID } from "./constants";
 import { normalizeSkillName, RINGWORLD_BASE_SKILLS } from "./data-base-skills";
 import { skillIconPath } from "./skill-icons";
+import { seedGmReference } from "./gm-reference";
 
 export type GravityType = "light" | "normal" | "heavy";
 
@@ -78,7 +79,7 @@ interface CatalogSeed {
   img: string;
 }
 
-export const RINGWORLD_CATALOG_VERSION = 9;
+export const RINGWORLD_CATALOG_VERSION = 10;
 
 const ICONS = {
   speciesDefault: "systems/ringworld/assets/icons/species.svg",
@@ -962,8 +963,11 @@ export async function seedWorldCatalog(options?: { notify?: boolean }): Promise<
     await Item.updateDocuments(updatePayload as any[]);
   }
 
+  const addedReference = await seedGmReference();
+
   if (options?.notify) {
-    ui.notifications?.info(`Ringworld catalog synced: +${createPayload.length} new, ${updatePayload.length} updated.`);
+    const referenceNote = addedReference ? " GM Reference journal added." : "";
+    ui.notifications?.info(`Ringworld catalog synced: +${createPayload.length} new, ${updatePayload.length} updated.${referenceNote}`);
   }
 
   return { added: createPayload.length, updated: updatePayload.length };

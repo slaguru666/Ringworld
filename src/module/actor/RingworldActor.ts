@@ -1,4 +1,4 @@
-import { recomputeHitPointMaximums, rollSkillForActor, rollStandaloneHitLocation, useWeaponWorkflow } from "../mechanics";
+import { recomputeHitPointMaximums, reloadWeapon, rollSkillForActor, rollStandaloneHitLocation, useWeaponWorkflow } from "../mechanics";
 import { normalizeSkillName, RINGWORLD_BASE_SKILLS } from "../data-base-skills";
 import { randomizeExplorerActor, rollCharacteristicsForActor } from "../character-tools";
 import { skillIconPath } from "../skill-icons";
@@ -10,10 +10,6 @@ const SPECIES_MODIFIER_KEYS: SpeciesModifierKey[] = ["str", "mas", "con", "int",
 function num(value: unknown, fallback = 0): number {
   const n = Number(value);
   return Number.isFinite(n) ? n : fallback;
-}
-
-function hasValue(value: unknown): boolean {
-  return value !== null && value !== undefined && String(value).trim() !== "";
 }
 
 function clampCharacteristic(value: number): number {
@@ -146,15 +142,15 @@ export class RingworldActor extends Actor {
     profile.physiologicalAge = num(profile.physiologicalAge, profile.chronologicalAge);
     system.profile = profile;
 
+    // Damage mod and derived rolls are always recomputed from characteristics so
+    // they can never go stale after a characteristic edit.
     system.combat = system.combat ?? {};
-    if (!hasValue(system.combat.damageMod)) {
-      system.combat.damageMod = computeDamageMod(num(characteristics.str, 10), num(characteristics.mas, 10));
-    }
+    system.combat.damageMod = computeDamageMod(num(characteristics.str, 10), num(characteristics.mas, 10));
 
     system.derivedRolls = system.derivedRolls ?? {};
     const derivedRollDefaults = computeDerivedRolls(characteristics);
     for (const key of Object.keys(derivedRollDefaults) as DerivedCheckKey[]) {
-      system.derivedRolls[key] = num(system.derivedRolls[key], derivedRollDefaults[key]);
+      system.derivedRolls[key] = derivedRollDefaults[key];
     }
 
     system.skillRootMax = system.skillRootMax ?? {};
@@ -226,6 +222,12 @@ export class RingworldActor extends Actor {
     const weapon = this.items.get(weaponId);
     if (!weapon || weapon.type !== "weapon") return;
     await useWeaponWorkflow(this, weapon);
+  }
+
+  async reloadWeaponById(weaponId: string): Promise<void> {
+    const weapon = this.items.get(weaponId);
+    if (!weapon || weapon.type !== "weapon") return;
+    await reloadWeapon(this, weapon);
   }
 
   async ensureBaseSkills(): Promise<number> {

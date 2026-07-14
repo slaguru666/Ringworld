@@ -3,7 +3,7 @@
     <img class="rw-chat-actor-img" src="{{actorImg}}" alt="{{actorName}}" />
     <div class="rw-chat-header-text">
       <h3>{{actorName}} attacks {{targetName}}</h3>
-      <p class="rw-chat-outcome {{#if isSuccess}}success{{else}}failure{{/if}}">{{attackOutcomeLabel}}</p>
+      <p class="rw-chat-outcome {{#if isSuccess}}success{{else}}failure{{/if}} {{#if isSpecial}}special{{/if}} {{#if isFumble}}fumble{{/if}}">{{attackOutcomeLabel}}</p>
     </div>
   </header>
 
@@ -20,6 +20,14 @@
 
   <p><strong>Attack:</strong> {{attackRoll}} vs {{attackTarget}}</p>
 
+  {{#if dodge}}
+    <p class="rw-chat-hitline rw-chat-dodge {{#if dodge.negated}}dodged{{/if}}">
+      <span class="rw-chat-hit-label">Dodge</span>
+      <span class="rw-chat-hit-roll">{{dodge.roll}} vs {{dodge.target}} &mdash;</span>
+      <span class="rw-chat-hit-value">{{#if dodge.negated}}Evaded{{else}}{{#if dodge.success}}Not enough{{else}}Failed{{/if}}{{/if}}</span>
+    </p>
+  {{/if}}
+
   {{#if isSuccess}}
     <p class="rw-chat-hitline">
       <span class="rw-chat-hit-label">Hit Location</span>
@@ -28,7 +36,7 @@
     <p class="rw-chat-damage-line">
       <span class="rw-chat-damage-label">Total Damage</span>
       <span class="rw-chat-damage-value">{{finalDamage}}</span>
-      <span class="rw-chat-damage-breakdown">({{rawDamage}} - {{armor}})</span>
+      <span class="rw-chat-damage-breakdown">({{rawDamage}} - {{armor}} armor)</span>
     </p>
     {{#if hasTarget}}
       <p><strong>Remaining Location HP:</strong> {{remainingLocationHp}}</p>
@@ -36,6 +44,11 @@
     {{/if}}
   {{/if}}
 
-  <p><strong>Energy:</strong> {{energySourceLabel}} spent {{energyCost}}, remaining {{energyRemaining}}</p>
+  {{#if energyCost}}
+    <p><strong>Energy:</strong> {{energySourceLabel}} spent {{energyCost}}, remaining {{energyRemaining}}</p>
+  {{/if}}
+  {{#if ammoUsed}}
+    <p><strong>Ammo:</strong> spent {{ammoCost}}, remaining {{ammoRemaining}}</p>
+  {{/if}}
   <p class="rw-chat-notes">{{notes}}</p>
 </div>

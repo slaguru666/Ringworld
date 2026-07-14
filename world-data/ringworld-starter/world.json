@@ -2,12 +2,12 @@
   "title": "Ringworld Starter",
   "id": "ringworld-starter",
   "system": "ringworld",
-  "coreVersion": "13.351",
+  "coreVersion": "14.364",
   "compatibility": {
-    "minimum": "12",
-    "verified": "13"
+    "minimum": "13",
+    "verified": "14"
   },
-  "systemVersion": "0.1.0",
+  "systemVersion": "0.5.0",
   "description": "Starter world shell for Ringworld. Use Ringworld Content module import button to populate catalog content.",
   "lastPlayed": "",
   "flags": {}

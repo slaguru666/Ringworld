@@ -222,6 +222,44 @@ async function promptAttackModifiers(attacker: any, weapon: any, baseSkillTarget
   });
 }
 
+async function consumeWeaponAmmo(actor: any, weapon: any): Promise<{
+  used: boolean;
+  remaining: number;
+  cost: number;
+  insufficient: boolean;
+}> {
+  const cost = Math.max(0, num(weapon.system.ammoUsedPerAttack));
+  if (cost <= 0) {
+    return { used: false, remaining: 0, cost: 0, insufficient: false };
+  }
+
+  const current = num(weapon.system.ammo?.value);
+  const max = num(weapon.system.ammo?.max);
+  if (max <= 0 && current <= 0) {
+    // Ammo tracking not configured for this weapon; treat as untracked.
+    return { used: false, remaining: 0, cost, insufficient: false };
+  }
+
+  if (current < cost) {
+    ui.notifications?.warn(`${weapon.name} is out of ammunition. Reload before attacking.`);
+    return { used: true, remaining: current, cost, insufficient: true };
+  }
+
+  const next = current - cost;
+  await actor.updateEmbeddedDocuments("Item", [{ _id: weapon.id, "system.ammo.value": next }]);
+  return { used: true, remaining: next, cost, insufficient: false };
+}
+
+export async function reloadWeapon(actor: any, weapon: any): Promise<void> {
+  const max = num(weapon.system.ammo?.max);
+  if (max <= 0) {
+    ui.notifications?.info(`${weapon.name} has no ammunition capacity configured (set Ammo Max on the weapon).`);
+    return;
+  }
+  await actor.updateEmbeddedDocuments("Item", [{ _id: weapon.id, "system.ammo.value": max }]);
+  ui.notifications?.info(`${weapon.name} reloaded (${max}/${max}).`);
+}
+
 async function consumeWeaponEnergy(actor: any, weapon: any): Promise<{
   sourceLabel: string;
   remaining: number;
@@ -237,10 +275,25 @@ async function consumeWeaponEnergy(actor: any, weapon: any): Promise<{
 
   if (source === "powerPack") {
     const packId = String(weapon.system.powerPackId || "");
-    const pack = packId ? actor.items.get(packId) : null;
+    let pack = packId ? actor.items.get(packId) : null;
 
     if (!pack || pack.type !== "gear" || !pack.system.isPowerPack) {
-      ui.notifications?.warn("Weapon is configured for a power pack but no valid power pack is linked.");
+      // Auto-link the best carried power pack rather than failing the attack.
+      pack = actor.items.find((item: any) =>
+        item.type === "gear"
+        && item.system.isPowerPack
+        && !item.system.stowed
+        && num(item.system.energy?.value) >= cost
+      ) ?? null;
+
+      if (pack) {
+        await actor.updateEmbeddedDocuments("Item", [{ _id: weapon.id, "system.powerPackId": pack.id }]);
+        ui.notifications?.info(`${weapon.name} linked to ${pack.name}.`);
+      }
+    }
+
+    if (!pack || pack.type !== "gear" || !pack.system.isPowerPack) {
+      ui.notifications?.warn("Weapon is configured for a power pack but no valid power pack is carried.");
       return { sourceLabel: "Power Pack", remaining: 0, cost, insufficient: true };
     }
 
@@ -376,6 +429,147 @@ async function applyLocationDamage(targetActor: any, slug: HitLocationSlug, rawD
   };
 }
 
+export async function promptCharacteristicCheck(actor: any, characterKey: string, label: string): Promise<void> {
+  const validKeys = new Set(["str", "mas", "con", "int", "pow", "dex", "app", "edu", "age"]);
+  if (!validKeys.has(characterKey)) return;
+
+  const base = Math.max(0, num(actor.system?.characteristics?.[characterKey], 0));
+  const content = `
+    <form class="rw-stat-roll-form">
+      <div class="form-group">
+        <label>Characteristic</label>
+        <input type="text" value="${foundry.utils.escapeHTML(label)}" disabled />
+      </div>
+      <div class="form-group">
+        <label>Base Value</label>
+        <input type="number" value="${base}" disabled />
+      </div>
+      <div class="form-group">
+        <label>Multiplier</label>
+        <select name="multiplier">
+          <option value="1">x1</option>
+          <option value="2">x2</option>
+          <option value="3">x3</option>
+          <option value="4">x4</option>
+          <option value="5" selected>x5</option>
+          <option value="6">x6</option>
+          <option value="7">x7</option>
+        </select>
+      </div>
+      <p class="hint">Roll d100 against Characteristic x Multiplier.</p>
+    </form>
+  `;
+
+  const multiplier = await new Promise<number | null>((resolve) => {
+    let settled = false;
+    const done = (value: number | null) => {
+      if (settled) return;
+      settled = true;
+      resolve(value);
+    };
+
+    new Dialog({
+      title: `${label} Check`,
+      content,
+      buttons: {
+        roll: {
+          label: "Roll",
+          callback: (dlgHtml: JQuery) => {
+            const selected = Number((dlgHtml[0]?.querySelector("select[name='multiplier']") as HTMLSelectElement | null)?.value || 1);
+            const safeMultiplier = Math.max(1, Math.min(7, Math.floor(selected || 1)));
+            done(safeMultiplier);
+          }
+        },
+        cancel: {
+          label: "Cancel",
+          callback: () => done(null)
+        }
+      },
+      default: "roll",
+      close: () => done(null)
+    }, {
+      classes: ["ringworld-attack-dialog"]
+    }).render(true);
+  });
+
+  if (!multiplier) return;
+  const target = clampPercentTarget(base * multiplier);
+  const result = await rollPercentile(target);
+
+  await postSkillRollCard({
+    actor,
+    actorName: actor.name,
+    actorImg: actor.img,
+    skillName: `${label} x${multiplier}`,
+    roll: result.roll,
+    target: result.target,
+    outcomeLabel: outcomeLabel(result.outcome),
+    isSuccess: result.isSuccess,
+    isSpecial: result.isSpecial,
+    isFumble: result.isFumble
+  });
+}
+
+function getWorldSetting(key: string, fallback: boolean): boolean {
+  try {
+    return Boolean(game.settings.get(SYSTEM_ID, key));
+  } catch (_err) {
+    return fallback;
+  }
+}
+
+async function promptDefenderDodge(targetActor: any, attackWasSpecial: boolean): Promise<{
+  attempted: boolean;
+  roll: number;
+  target: number;
+  success: boolean;
+  special: boolean;
+  negated: boolean;
+} | null> {
+  const dodgeTarget = num(targetActor.system?.derivedRolls?.dodge, 0);
+  const safeName = foundry.utils.escapeHTML(String(targetActor.name || "Target"));
+
+  const attempt = await new Promise<boolean>((resolve) => {
+    let settled = false;
+    const done = (value: boolean) => {
+      if (settled) return;
+      settled = true;
+      resolve(value);
+    };
+    new Dialog({
+      title: `${targetActor.name} - Dodge Attempt`,
+      content: `
+        <div class="rw-stat-roll-form">
+          <p><strong>${safeName}</strong> has been hit${attackWasSpecial ? " by a special success" : ""}.</p>
+          <p class="hint">Dodge ${dodgeTarget}%. A successful dodge evades a normal hit; only a special dodge evades a special hit.</p>
+        </div>
+      `,
+      buttons: {
+        dodge: { label: `Dodge (${dodgeTarget}%)`, callback: () => done(true) },
+        none: { label: "No Dodge", callback: () => done(false) }
+      },
+      default: "dodge",
+      close: () => done(false)
+    }, {
+      classes: ["ringworld-attack-dialog"],
+      width: 420
+    }).render(true);
+  });
+
+  if (!attempt) return null;
+
+  const result = await rollPercentile(dodgeTarget);
+  const negated = result.isSuccess && (!attackWasSpecial || result.isSpecial);
+  return {
+    attempted: true,
+    roll: result.roll,
+    target: result.target,
+    success: result.isSuccess,
+    special: result.isSpecial,
+    negated
+  };
+}
+
 export async function useWeaponWorkflow(attacker: any, weapon: any): Promise<void> {
   const targetActor = getSingleTargetActor();
   const hasTarget = Boolean(targetActor);
@@ -384,6 +578,9 @@ export async function useWeaponWorkflow(attacker: any, weapon: any): Promise<voi
   const linkedSkill = resolveLinkedSkill(attacker, weapon);
   const modifierResult = await promptAttackModifiers(attacker, weapon, linkedSkill.target);
   if (!modifierResult) return;
+
+  const ammo = await consumeWeaponAmmo(attacker, weapon);
+  if (ammo.insufficient) return;
 
   const energy = await consumeWeaponEnergy(attacker, weapon);
   if (energy.insufficient) return;
@@ -418,7 +615,55 @@ export async function useWeaponWorkflow(attacker: any, weapon: any): Promise<voi
       energySourceLabel: energy.sourceLabel,
       energyCost: energy.cost,
       energyRemaining: energy.remaining,
-      notes: `Attack failed before damage was rolled. ${modifierResult.summary}`
+      ammoUsed: ammo.used,
+      ammoCost: ammo.cost,
+      ammoRemaining: ammo.remaining,
+      dodge: null,
+      notes: attack.isFumble
+        ? `Fumble! The GM should adjudicate a mishap (dropped or damaged weapon, hit an ally, drained power). ${modifierResult.summary}`
+        : `Attack failed before damage was rolled. ${modifierResult.summary}`
+    });
+    return;
+  }
+
+  // Give the defender a dodge attempt before damage is applied.
+  let dodge: Awaited<ReturnType<typeof promptDefenderDodge>> = null;
+  if (targetActor && getWorldSetting("promptDefenderDodge", true)) {
+    dodge = await promptDefenderDodge(targetActor, attack.isSpecial);
+  }
+
+  if (dodge?.negated) {
+    await postAttackCard({
+      actor: attacker,
+      actorName: attacker.name,
+      actorImg: attacker.img,
+      targetName,
+      hasTarget,
+      weaponName: weapon.name,
+      weaponImg: weapon.img,
+      skillName: linkedSkill.name,
+      skillImg: linkedSkill.img,
+      attackRoll: attack.roll,
+      attackTarget: attack.target,
+      attackOutcomeLabel: outcomeLabel(attack.outcome),
+      isSuccess: false,
+      isSpecial: attack.isSpecial,
+      isFumble: false,
+      hitLocationLabel: "-",
+      hitLocationRoll: null,
+      rawDamage: 0,
+      armor: 0,
+      finalDamage: 0,
+      remainingLocationHp: 0,
+      remainingGeneralHp: num(targetActor.system.generalHp?.value, 0),
+      energySourceLabel: energy.sourceLabel,
+      energyCost: energy.cost,
+      energyRemaining: energy.remaining,
+      ammoUsed: ammo.used,
+      ammoCost: ammo.cost,
+      ammoRemaining: ammo.remaining,
+      dodge,
+      notes: `${targetName} dodged the attack. ${modifierResult.summary}`
     });
     return;
   }
@@ -427,8 +672,14 @@ export async function useWeaponWorkflow(attacker: any, weapon: any): Promise<voi
   if (!hitSelection) return;
 
   const damageFormula = String(weapon.system.damageFormula || "0").trim() || "0";
+  const automateSpecial = getWorldSetting("automateSpecialDamage", true);
+  const rollSpecialDamage = attack.isSpecial && automateSpecial;
   const damageRoll = await evaluateRollWithDice(damageFormula);
-  const rawDamage = Math.max(0, num(damageRoll.total));
+  let rawDamage = Math.max(0, num(damageRoll.total));
+  if (rollSpecialDamage) {
+    const bonusRoll = await evaluateRollWithDice(damageFormula);
+    rawDamage += Math.max(0, num(bonusRoll.total));
+  }
 
   const application = targetActor
     ? await applyLocationDamage(targetActor, hitSelection.slug, rawDamage)
@@ -465,9 +716,17 @@ export async function useWeaponWorkflow(attacker: any, weapon: any): Promise<voi
     energySourceLabel: energy.sourceLabel,
     energyCost: energy.cost,
     energyRemaining: energy.remaining,
-    notes: targetActor
-      ? `Location and general HP were both reduced by final damage, per Ringworld rules. ${modifierResult.summary}`
-      : `No target selected: roll resolved with no damage application. ${modifierResult.summary}`
+    ammoUsed: ammo.used,
+    ammoCost: ammo.cost,
+    ammoRemaining: ammo.remaining,
+    dodge,
+    notes: [
+      rollSpecialDamage ? "Special success: damage dice rolled twice." : "",
+      targetActor
+        ? "Location and general HP were both reduced by final damage, per Ringworld rules."
+        : "No target selected: roll resolved with no damage application.",
+      modifierResult.summary
+    ].filter(Boolean).join(" ")
   });
 }
 
@@ -475,24 +734,19 @@ export function recomputeHitPointMaximums(actor: any): void {
   if (actor.type !== "explorer" && actor.type !== "creature") return;
 
   // Ringworld general HP is CON + MAS. Location HP then scales from that general HP.
+  // Maximums are always derived; current values are source-authoritative so damage
+  // survives re-preparation. A null source value means "never set": start at max.
   const con = num(actor.system?.characteristics?.con, 10);
   const mas = num(actor.system?.characteristics?.mas, 10);
-  const existingMax = num(actor.system.generalHp?.max, 0);
-  const existingValue = num(actor.system.generalHp?.value, 0);
   const generalMax = Math.max(1, Math.floor(con + mas));
+  const source = (actor._source ?? actor.toObject?.(false) ?? {}).system ?? {};
 
-  actor.system.generalHp = actor.system.generalHp ?? { value: generalMax, max: generalMax };
+  const sourceGeneralValue = source.generalHp?.value;
+  actor.system.generalHp = actor.system.generalHp ?? {};
   actor.system.generalHp.max = generalMax;
-  const hadExisting = existingMax > 0;
-  const wasFull = hadExisting && existingValue >= existingMax;
-  const looksPlaceholder = existingMax <= 1 && existingValue <= 1;
-  const preservedDamage = hadExisting ? Math.max(0, existingMax - existingValue) : 0;
-  const recomputedValue = (!hadExisting || wasFull || looksPlaceholder)
+  actor.system.generalHp.value = (sourceGeneralValue === null || sourceGeneralValue === undefined)
     ? generalMax
-    : Math.max(0, generalMax - preservedDamage);
-
-  actor.system.generalHp.value = Math.min(Math.max(0, recomputedValue), generalMax);
-  const generalAtFull = num(actor.system.generalHp.value, generalMax) >= generalMax;
+    : Math.min(num(sourceGeneralValue, generalMax), generalMax);
 
   actor.system.hitLocations = actor.system.hitLocations ?? {};
   actor.system.hitLocationSchema = actor.system.hitLocationSchema ?? "auto";
@@ -502,20 +756,19 @@ export function recomputeHitPointMaximums(actor: any): void {
     const slug = entry.slug;
     const loc = actor.system.hitLocations[slug] ?? {
       label: slug,
-      hp: { value: 1, max: 1 },
+      hp: {},
       armor: 0
     };
     loc.label = entry.label;
     const hpFactor = Math.max(0.05, num((entry as any).hpFactor, 0.3));
     const max = Math.max(1, Math.ceil(generalMax * hpFactor));
+    const sourceLocValue = source.hitLocations?.[slug]?.hp?.value;
 
-    const previousMax = num(loc.hp?.max, 1);
-    const previousValue = num(loc.hp?.value, previousMax);
-    const isPlaceholder = previousMax <= 1 && previousValue <= 1;
-    const shouldBackfillToFull = generalAtFull && previousValue <= 1 && max > 1;
-
+    loc.hp = loc.hp ?? {};
     loc.hp.max = max;
-    loc.hp.value = (isPlaceholder || shouldBackfillToFull) ? max : Math.min(previousValue, max);
+    loc.hp.value = (sourceLocValue === null || sourceLocValue === undefined)
+      ? max
+      : Math.min(num(sourceLocValue, max), max);
     actor.system.hitLocations[slug] = loc;
   }
 }

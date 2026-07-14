@@ -63,6 +63,17 @@ export async function postAttackCard(data: {
   energySourceLabel: string;
   energyCost: number;
   energyRemaining: number;
+  ammoUsed?: boolean;
+  ammoCost?: number;
+  ammoRemaining?: number;
+  dodge?: {
+    attempted: boolean;
+    roll: number;
+    target: number;
+    success: boolean;
+    special: boolean;
+    negated: boolean;
+  } | null;
   notes: string;
 }): Promise<void> {
   const payload = {

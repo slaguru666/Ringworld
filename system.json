@@ -2,14 +2,14 @@
   "id": "ringworld",
   "title": "Ringworld",
   "description": "Ringworld RPG-compatible percentile system (BRP-like)",
-  "version": "0.1.0",
+  "version": "0.5.0",
   "url": "https://github.com/slaguru666/Ringworld",
   "manifest": "https://raw.githubusercontent.com/slaguru666/Ringworld/main/system.json",
   "download": "https://raw.githubusercontent.com/slaguru666/Ringworld/main/dist/ringworld-system.zip",
   "compatibility": {
-    "minimum": "12",
-    "verified": "13.351",
-    "maximum": "13"
+    "minimum": "13",
+    "verified": "14.364",
+    "maximum": "14"
   },
   "authors": [
     {
