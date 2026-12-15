@@ -1,5 +1,5 @@
 import { useState } from "preact/hooks";
-import { Stepper } from "../ui/components";
+import { Stepper, ask } from "../ui/components";
 import { setCombat, useStore, log, type Combatant } from "../store";
 import { actionRanking, encumbrance, uid } from "../rules";
 
@@ -51,10 +51,10 @@ export function Combat() {
           <button type="button" onClick={() => setCombat((s) => ({ ...s, impulse: s.impulse + 1 }))}>
             +1 impulse
           </button>
-          <button type="button" class="ghost" onClick={() => confirm("Reset the clock and clear actions?") && setCombat((s) => ({ impulse: 0, combatants: s.combatants.map((c) => ({ ...c, readyAt: null, action: "" })) }))}>
+          <button type="button" class="ghost" onClick={() => ask("Reset the clock and clear actions?").then((ok) => ok && setCombat((s) => ({ impulse: 0, combatants: s.combatants.map((c) => ({ ...c, readyAt: null, action: "" })) })))}>
             Reset
           </button>
-          <button type="button" class="ghost danger" onClick={() => confirm("Remove everyone from the fight?") && setCombat(() => ({ impulse: 0, combatants: [] }))}>
+          <button type="button" class="ghost danger" onClick={() => ask("Remove everyone from the fight?").then((ok) => ok && setCombat(() => ({ impulse: 0, combatants: [] })))}>
             End combat
           </button>
         </div>
@@ -112,7 +112,7 @@ export function Combat() {
               </div>
               <div class="item-actions">
                 {c.explorerId && (
-                  <a class="btn ghost" href={`#/x/${c.explorerId}`}>
+                  <a class="btn ghost" href={`#x-${c.explorerId}`}>
                     Sheet
                   </a>
                 )}

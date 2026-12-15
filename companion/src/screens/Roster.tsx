@@ -1,7 +1,8 @@
 import { useRef } from "preact/hooks";
 import { go } from "../app";
 import { Meter, Monogram } from "../ui/components";
-import { download, getState, importExplorers, saveExplorer, useStore, applyStarterKit } from "../store";
+import { showPopup } from "../ui/roll";
+import { copyJson, download, getState, importExplorers, saveExplorer, useStore, applyStarterKit } from "../store";
 import { generalHpMax, rollCharacteristics, applySpeciesMods, baseSkills, locationMaxes, randomName, rollPursuit, SPECIES_CATALOG, poolTotals, uid, type Explorer, type Gravity } from "../rules";
 import { autoAllocate } from "./Creator";
 
@@ -50,9 +51,9 @@ export function Roster() {
     if (!file) return;
     try {
       const n = importExplorers(await file.text());
-      alert(`Imported ${n} explorer${n === 1 ? "" : "s"}.`);
+      showPopup({ who: "Crew", title: "Import", big: String(n), sub: `explorer${n === 1 ? "" : "s"} imported`, outcome: "success" });
     } catch (err) {
-      alert(`Import failed: ${(err as Error).message}`);
+      showPopup({ who: "Crew", title: "Import failed", big: "✕", sub: (err as Error).message, outcome: "fumble" });
     }
     (e.target as HTMLInputElement).value = "";
   };
@@ -66,20 +67,28 @@ export function Roster() {
         <h1>Crew Manifest</h1>
         <p>Explorers bound for the Ringworld. Everything is saved in this browser.</p>
         <div class="actions">
-          <button class="primary" onClick={() => go("#/new")}>
+          <button class="primary" onClick={() => go("#new")}>
             + New Explorer
           </button>
           <button
             onClick={() => {
               const e = quickExplorer();
               saveExplorer(e);
-              go(`#/x/${e.id}`);
+              go(`#x-${e.id}`);
             }}
           >
             ⚄ One-tap Random
           </button>
           <button onClick={() => fileRef.current?.click()}>Import JSON</button>
           {explorers.length > 0 && <button onClick={() => download("ringworld-crew.json", getState().explorers)}>Export All</button>}
+          {explorers.length > 0 && (
+            <button class="ghost" onClick={async () => {
+              const ok = await copyJson(getState().explorers);
+              showPopup({ who: "Crew", title: "Copy JSON", big: ok ? "✓" : "✕", sub: ok ? "Crew copied to the clipboard" : "Clipboard unavailable here", outcome: ok ? "success" : "fumble" });
+            }}>
+              Copy JSON
+            </button>
+          )}
           <input ref={fileRef} type="file" accept="application/json,.json" hidden onChange={onImport} />
         </div>
       </div>
@@ -112,7 +121,7 @@ export function Roster() {
 function ExplorerCard({ e }: { e: Explorer }) {
   const max = generalHpMax(e.characteristics);
   return (
-    <a class="card explorer-card" href={`#/x/${e.id}`}>
+    <a class="card explorer-card" href={`#x-${e.id}`}>
       <Monogram name={e.name} portrait={e.portrait} />
       <div class="grow">
         <div class="card-title">{e.name || "Unnamed"}</div>

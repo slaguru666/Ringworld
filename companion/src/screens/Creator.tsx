@@ -173,7 +173,7 @@ export function Creator() {
     const pack = out.gear.find((g) => g.isPowerPack);
     if (pack) out.weapons = out.weapons.map((w) => (w.energyUsedPerAttack > 0 && !w.powerPackId ? { ...w, powerPackId: pack.id } : w));
     saveExplorer(out);
-    go(`#/x/${out.id}`);
+    go(`#x-${out.id}`);
   };
 
   return (
@@ -202,7 +202,7 @@ export function Creator() {
       </div>
 
       <footer class="step-foot">
-        <button type="button" onClick={() => (step === 0 ? go("#/") : setStep(step - 1))}>
+        <button type="button" onClick={() => (step === 0 ? go("#crew") : setStep(step - 1))}>
           {step === 0 ? "Cancel" : "← Back"}
         </button>
         {step < STEPS.length - 1 ? (

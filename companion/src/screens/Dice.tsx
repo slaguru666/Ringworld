@@ -1,5 +1,5 @@
 import { useState } from "preact/hooks";
-import { Stepper } from "../ui/components";
+import { Stepper, ask } from "../ui/components";
 import { formulaRoll, percentileCheck } from "../ui/roll";
 import { clearLog, log, useStore } from "../store";
 import { listHitLocationSchemas, getHitLocationSchemaById, randomInt } from "../rules";
@@ -92,7 +92,7 @@ export function Dice() {
           <div class="section-head">
             <h2>Roll log</h2>
             {entries.length > 0 && (
-              <button type="button" class="ghost" onClick={() => confirm("Clear the roll log?") && clearLog()}>
+              <button type="button" class="ghost" onClick={() => ask("Clear the roll log?").then((ok) => ok && clearLog())}>
                 Clear
               </button>
             )}

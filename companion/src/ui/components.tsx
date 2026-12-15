@@ -119,3 +119,43 @@ export function Tabs<T extends string>(props: { value: T; options: Array<{ value
     </div>
   );
 }
+
+// ---------- in-app confirm (browser confirm() is blocked in some embeds) ----------
+
+type Ask = { message: string; okLabel: string; resolve: (ok: boolean) => void };
+let askListener: ((a: Ask | null) => void) | null = null;
+
+export function ask(message: string, okLabel = "Yes"): Promise<boolean> {
+  return new Promise((resolve) => {
+    if (!askListener) return resolve(true);
+    askListener({ message, okLabel, resolve });
+  });
+}
+
+export function ConfirmHost() {
+  const [pending, setPending] = useState<Ask | null>(null);
+  useEffect(() => {
+    askListener = setPending;
+    return () => {
+      askListener = null;
+    };
+  }, []);
+  if (!pending) return null;
+  const done = (ok: boolean) => {
+    pending.resolve(ok);
+    setPending(null);
+  };
+  return (
+    <Modal title="Confirm" onClose={() => done(false)}>
+      <p>{pending.message}</p>
+      <div class="row-actions">
+        <button type="button" class="primary" onClick={() => done(true)}>
+          {pending.okLabel}
+        </button>
+        <button type="button" class="ghost" onClick={() => done(false)}>
+          Cancel
+        </button>
+      </div>
+    </Modal>
+  );
+}

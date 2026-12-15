@@ -1,6 +1,6 @@
 import { useState } from "preact/hooks";
 import { go } from "../app";
-import { Meter, Modal, Monogram, Stepper, Tabs } from "../ui/components";
+import { Meter, Modal, Monogram, Stepper, Tabs, ask } from "../ui/components";
 import { formulaRoll, percentileCheck } from "../ui/roll";
 import { Stat, resizePortrait } from "./Creator";
 import {
@@ -30,7 +30,7 @@ import {
   type HitLocationSlug,
   type Weapon
 } from "../rules";
-import { armorFromCatalog, deleteExplorer, download, gearFromCatalog, log, updateExplorer, useStore, weaponFromCatalog } from "../store";
+import { armorFromCatalog, copyJson, deleteExplorer, download, gearFromCatalog, log, updateExplorer, useStore, weaponFromCatalog } from "../store";
 import { showPopup } from "../ui/roll";
 
 type Tab = "status" | "skills" | "gear" | "notes";
@@ -42,7 +42,7 @@ export function Sheet({ id }: { id: string }) {
     return (
       <div class="empty">
         <p>That explorer isn't in this browser.</p>
-        <a href="#/">Back to crew</a>
+        <a href="#crew">Back to crew</a>
       </div>
     );
   }
@@ -502,7 +502,7 @@ function GearTab({ e, up }: { e: Explorer; up: Up }) {
               <button type="button" class="ghost" onClick={() => formulaRoll(e.name, `${w.name} damage`, w.damageFormula, { outcome: "damage" })}>
                 Dmg
               </button>
-              <button type="button" class="ghost" title="Remove" onClick={() => confirm(`Remove ${w.name}?`) && up((x) => void (x.weapons = x.weapons.filter((y) => y.id !== w.id)))}>
+              <button type="button" class="ghost" title="Remove" onClick={() => ask(`Remove ${w.name}?`).then((ok) => ok && up((x) => void (x.weapons = x.weapons.filter((y) => y.id !== w.id))))}>
                 ✕
               </button>
             </div>
@@ -529,7 +529,7 @@ function GearTab({ e, up }: { e: Explorer; up: Up }) {
               · {a.weight} kg
             </div>
           </div>
-          <button type="button" class="ghost" onClick={() => confirm(`Remove ${a.name}?`) && up((x) => void (x.armor = x.armor.filter((y) => y.id !== a.id)))}>
+          <button type="button" class="ghost" onClick={() => ask(`Remove ${a.name}?`).then((ok) => ok && up((x) => void (x.armor = x.armor.filter((y) => y.id !== a.id))))}>
             ✕
           </button>
         </div>
@@ -560,7 +560,7 @@ function GearTab({ e, up }: { e: Explorer; up: Up }) {
             )}
           </div>
           <Stepper small value={g.qty} min={1} max={999} label="quantity" onChange={(v) => up((x) => void (x.gear = x.gear.map((y) => (y.id === g.id ? { ...y, qty: v } : y))))} />
-          <button type="button" class="ghost" onClick={() => confirm(`Remove ${g.name}?`) && up((x) => void (x.gear = x.gear.filter((y) => y.id !== g.id)))}>
+          <button type="button" class="ghost" onClick={() => ask(`Remove ${g.name}?`).then((ok) => ok && up((x) => void (x.gear = x.gear.filter((y) => y.id !== g.id))))}>
             ✕
           </button>
         </div>
@@ -783,6 +783,12 @@ function NotesTab({ e, up }: { e: Explorer; up: Up }) {
         <button type="button" onClick={() => download(`${e.name.replace(/[^\w-]+/g, "_") || "explorer"}.json`, e)}>
           Export JSON
         </button>
+        <button type="button" onClick={async () => {
+          const ok = await copyJson(e);
+          showPopup({ who: e.name, title: "Copy JSON", big: ok ? "✓" : "✕", sub: ok ? "Explorer copied to the clipboard" : "Clipboard unavailable here", outcome: ok ? "success" : "fumble" });
+        }}>
+          Copy JSON
+        </button>
         <button type="button" onClick={() => window.print()}>
           Print sheet
         </button>
@@ -790,10 +796,11 @@ function NotesTab({ e, up }: { e: Explorer; up: Up }) {
           {e.alive ? "Mark as dead" : "Restore to the living"}
         </button>
         <button type="button" class="danger ghost" onClick={() => {
-          if (confirm(`Delete ${e.name} permanently?`)) {
+          ask(`Delete ${e.name} permanently?`, "Delete").then((ok) => {
+            if (!ok) return;
             deleteExplorer(e.id);
-            go("#/");
-          }
+            go("#crew");
+          });
         }}>
           Delete
         </button>

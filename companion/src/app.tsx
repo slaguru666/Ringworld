@@ -1,5 +1,5 @@
 import { useEffect, useState } from "preact/hooks";
-import { RingMark, RollOverlay } from "./ui/components";
+import { ConfirmHost, RingMark, RollOverlay } from "./ui/components";
 import { Roster } from "./screens/Roster";
 import { Creator } from "./screens/Creator";
 import { Sheet } from "./screens/Sheet";
@@ -8,10 +8,10 @@ import { Combat } from "./screens/Combat";
 import { Reference } from "./screens/Reference";
 
 function useHash() {
-  const [hash, setHash] = useState(location.hash || "#/");
+  const [hash, setHash] = useState(location.hash || "#crew");
   useEffect(() => {
     const on = () => {
-      setHash(location.hash || "#/");
+      setHash(location.hash || "#crew");
       window.scrollTo(0, 0);
     };
     window.addEventListener("hashchange", on);
@@ -25,15 +25,16 @@ export const go = (path: string) => {
 };
 
 const NAV = [
-  { path: "#/", label: "Crew", icon: "◎" },
-  { path: "#/dice", label: "Dice", icon: "⬡" },
-  { path: "#/combat", label: "Impulses", icon: "◷" },
-  { path: "#/ref", label: "Rules", icon: "☰" }
+  { path: "#crew", label: "Crew", icon: "◎" },
+  { path: "#dice", label: "Dice", icon: "⬡" },
+  { path: "#combat", label: "Impulses", icon: "◷" },
+  { path: "#ref", label: "Rules", icon: "☰" }
 ];
 
 export function App() {
   const hash = useHash();
-  const [, route, arg] = hash.replace(/^#/, "").split("/");
+  const raw = hash.replace(/^#\/?/, "");
+  const [route, arg] = raw.startsWith("x-") ? ["x", raw.slice(2)] : [raw];
 
   let screen;
   if (route === "new") screen = <Creator />;
@@ -43,12 +44,12 @@ export function App() {
   else if (route === "ref") screen = <Reference />;
   else screen = <Roster />;
 
-  const active = route === "x" || route === "new" || !route ? "#/" : `#/${route}`;
+  const active = route === "x" || route === "new" || !route || route === "crew" ? "#crew" : `#${route}`;
 
   return (
     <div class="shell">
       <header class="topbar">
-        <a class="brand" href="#/">
+        <a class="brand" href="#crew">
           <RingMark />
           <span>
             <b>RINGWORLD</b>
@@ -66,6 +67,7 @@ export function App() {
       </header>
       <main class="main">{screen}</main>
       <RollOverlay />
+      <ConfirmHost />
     </div>
   );
 }

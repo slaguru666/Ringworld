@@ -207,6 +207,16 @@ export function applyStarterKit(e: Explorer): Explorer {
   };
 }
 
+/** Copy JSON to the clipboard: the fallback where downloads are blocked (embedded viewers). */
+export async function copyJson(data: unknown): Promise<boolean> {
+  try {
+    await navigator.clipboard.writeText(JSON.stringify(data, null, 2));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 export function download(filename: string, data: unknown) {
   const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
   const url = URL.createObjectURL(blob);
