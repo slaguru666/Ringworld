@@ -4,6 +4,10 @@ Ringworld is a custom Foundry VTT game system for the classic 1984 Chaosium perc
 
 Version 0.5.0 is a full rework: Foundry v13/v14 compatibility, a uniform "Ringworld '84" visual theme (warm space-black, bronze structure, single ring-arc amber accent — inspired by Larry Niven's Ringworld and the original boxed set), combat automation for the system's quirks, and a seeded GM Reference journal.
 
+## Companion Web App
+
+`companion/` holds the **Ringworld Explorer Companion**, a phone-friendly web app for players and GMs: explorer creation, a live character sheet, dice roller, impulse clock and rules reference. It shares this system's rules data. See [companion/README.md](companion/README.md).
+
 ## Online Install (GitHub)
 
 Repository:
